@@ -675,13 +675,20 @@ packages:
       relative: true
     source: path
     version: "0.1.1"
+  tom_core_secrets:
+    dependency: transitive
+    description:
+      path: "../../tom_ai/core/tom_core_secrets"
+      relative: true
+    source: path
+    version: "1.0.0"
   tom_core_server:
     dependency: "direct main"
     description:
       path: "../../tom_ai/core/tom_core_server"
       relative: true
     source: path
-    version: "1.12.0"
+    version: "1.13.0"
   tom_crypto:
     dependency: transitive
     description:
