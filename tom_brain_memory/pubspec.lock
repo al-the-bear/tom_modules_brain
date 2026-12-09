@@ -660,7 +660,7 @@ packages:
       path: "../../tom_ai/core/tom_core_kernel"
       relative: true
     source: path
-    version: "1.15.0"
+    version: "1.15.1"
   tom_core_kernel_base:
     dependency: transitive
     description:
