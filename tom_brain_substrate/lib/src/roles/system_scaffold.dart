@@ -42,6 +42,8 @@
 // Either way the system channel begins with the anchor (Postulate 3). The
 // anchor cannot be defeated by editing the template.
 
+import 'dart:io' show Platform;
+
 import 'package:tom_brain_shared/tom_brain_shared.dart'
     show AssistantDedicationAnchor;
 import 'package:tom_core_agentic/tom_core_agentic.dart'
@@ -111,7 +113,11 @@ abstract final class SystemScaffold {
     if (outputSchemaSection.isNotEmpty) {
       stack.bind('output_schema', outputSchemaSection);
     }
-    final resolver = PlaceholderResolver(stack: stack, strict: true);
+    final resolver = PlaceholderResolver(
+      stack: stack,
+      strict: true,
+      environment: Platform.environment,
+    );
     return resolver.resolveSync(template);
   }
 }
