@@ -329,209 +329,220 @@ final class SqliteTomBrainMemory extends TomBrainMemory
     //    so a refused boot leaves no half-built store on disk.
     loadVecExtensionOrRefuseToBoot(sqlite: _sqlite, config: config);
 
-    // 3. memory.db: open, WAL, integrity check (which migrates schema).
-    final memoryDb = _sqlite.open(directory.memoryDbPath);
-    _applyConnectionPragmas(memoryDb);
-    BootIntegrityCheck()
-        .run(memoryDb: memoryDb, directory: directory, config: config)
-        .throwIfFailed();
+    // A failure after a database is opened (an integrity probe, the
+    // bootstrap manifest, an index) must not leave its handle open: `close`
+    // is a no-op on a store that never finished opening, and an open
+    // handle keeps the files locked on Windows.
+    Database? openedMemoryDb;
+    Database? openedVectorsDb;
+    try {
+      // 3. memory.db: open, WAL, integrity check (which migrates schema).
+      final memoryDb = _sqlite.open(directory.memoryDbPath);
+      openedMemoryDb = memoryDb;
+      _applyConnectionPragmas(memoryDb);
+      BootIntegrityCheck()
+          .run(memoryDb: memoryDb, directory: directory, config: config)
+          .throwIfFailed();
 
-    // 4. vectors.db: open, WAL, ensure the per-model index meta table.
-    final vectorsDb = _sqlite.open(directory.vectorsDbPath);
-    _applyConnectionPragmas(vectorsDb);
-    final vectorTable = VectorTable(
-      vectorsDb: vectorsDb,
-      backend: const Vec0VirtualTableBackend(),
-      clock: _clock,
-    )..ensureMetaTable();
-
-    // 5. Seed the bootstrap catalogue — the 21 spec node types and the
-    //    six reserved stacks (the 12-edge alphabet rides along in the
-    //    node types' allowed-edge sets, validated at registration).
-    //    Idempotent: re-open against a seeded DB is a no-op.
-    final registry = await _seedBootstrapCatalogue(memoryDb);
-
-    // 6. Install one vector index per distinct embedding model among the
-    //    registered types. A persist that carries an embedding writes
-    //    its vector through `VectorTable.insertVector`, which refuses
-    //    (EmbeddingModelMismatch) when no index is installed — so the
-    //    index must exist before any write or pending-write replay.
-    //    Idempotent: re-install at the same dims returns the existing
-    //    index, so a re-open is a no-op here too.
-    _installVectorIndexes(vectorTable, registry);
-
-    // 7. Build the two-DB coordinator, then recover any pending writes
-    //    left by a prior crash (empty no-op on a fresh store). Recovery
-    //    replays vector writes, so it must run *after* the indexes are
-    //    installed (step 6). The coordinator is shared with the
-    //    persister built next.
-    final coordinator = TwoDbCoordinator(
-      memoryDb: memoryDb,
-      applier: VectorTableApplier(vectorTable: vectorTable),
-      clock: _clock,
-    )..recoverPending();
-
-    // 8. Wire the data-plane owners around the shared handles. They are
-    //    held as fields for the life of the store; `close` flushes the
-    //    trail store and releases the stack API + event bus before the
-    //    database handles are disposed.
-    _memoryDb = memoryDb;
-    _vectorsDb = vectorsDb;
-    _registry = registry;
-
-    // The event bus is built first so every owner below can take
-    // `_eventBus.emit` as its sink; the budget tracker is shared by
-    // every write owner (persister, edge writer, stack API).
-    _eventBus = MemoryEventBus();
-    _budgetTracker = WriteBudgetTracker();
-    _agentRegistry = AgentRegistry();
-
-    _persister = NodePersister(
-      memoryDb: memoryDb,
-      coordinator: coordinator,
-      registry: registry,
-      now: _clock.now,
-      // Persisted nodes land their FTS5 rows through the shared catalog
-      // so BM25 recall (step below) can find them. The writer is a no-op
-      // for types without FTS fields.
-      ftsWriter: const Fts5Writer(catalog: _ftsCatalog),
-      // Node-lifecycle producer: route through the counting tap so the
-      // `node-persisted` tally is exact for `stats()` (§ 17).
-      eventSink: _emitLifecycleCounted,
-      budgetTracker: _budgetTracker,
-      agentRegistry: _agentRegistry,
-    );
-    _reader = NodeReader(memoryDb: memoryDb);
-    _trailStore = SqliteTrailStore(
-      memoryDb: memoryDb,
-      trailsRoot: directory.trailsDir,
-      clock: _clock,
-    );
-
-    // 9. Wire the four-mode retrieval pipeline. Each mode executor reads
-    //    the shared handles + registry; the BM25 executor uses the same
-    //    catalog the registry provisioned its FTS5 tables with and the
-    //    persister wrote rows against, so all three agree on the table
-    //    layout. The executor itself is stateless across calls.
-    _recallExecutor = RecallExecutor(
-      bm25: Bm25Recall(
-        memoryDb: memoryDb,
-        registry: registry,
-        catalog: _ftsCatalog,
-      ),
-      vector: VectorRecall(
-        memoryDb: memoryDb,
-        registry: registry,
-        vectorTable: vectorTable,
-      ),
-      symbolic: SymbolicRecall(memoryDb: memoryDb),
-      graphWalk: GraphWalkRecall(memoryDb: memoryDb),
-      nodeReader: _reader,
-      embedder: _embedder,
-      clock: _clock,
-      // § 6.2.1 / § 14: the `recencyBoosted` re-score reads its weight
-      // and the per-type half-life from config. `halfLifeDaysFor` owns
-      // the `default` fallback (§ 6.6), so a type without an override
-      // gets the configured default rather than the executor's built-in.
-      recencyWeight: config.retrieval.ranking.recencyWeight,
-      halfLifeForType: (typeName) =>
-          Duration(days: config.decay.halfLifeDaysFor(typeName)),
-    );
-
-    // 10. Wire the remaining data-plane owners — edges, classification,
-    //     lifecycle, stacks, migrations, the stream-cursor store, and
-    //     the stats collector. Each takes the shared handles and (where
-    //     it writes) the event bus + budget tracker built in step 8.
-    _edgeWriter = EdgeWriter(
-      memoryDb: memoryDb,
-      registry: registry,
-      now: _clock.now,
-      eventSink: _eventBus.emit,
-      budgetTracker: _budgetTracker,
-      agentRegistry: _agentRegistry,
-    );
-    _edgeReader = EdgeReader(memoryDb: memoryDb);
-    _lifecycle = NodeLifecycleManager(
-      memoryDb: memoryDb,
-      now: _clock.now,
-      // Node-lifecycle producer: promote / demote / forget transitions
-      // are counted through the tap so `stats()` is exact (§ 17).
-      eventSink: _emitLifecycleCounted,
-    );
-    _accessRecorder = NodeAccessRecorder(
-      memoryDb: memoryDb,
-      now: _clock.now,
-    );
-    _procedureMetrics = ProcedureMetricsWriter(
-      memoryDb: memoryDb,
-      now: _clock.now,
-    );
-    _centroidStore = CentroidStore(
-      memoryDb: memoryDb,
-      clock: _clock,
-      eventSink: _eventBus.emit,
-    );
-    _classifier = Classifier(
-      store: _centroidStore,
-      eventSink: _eventBus.emit,
-      clock: _clock,
-    );
-    _uncertainFinder = UncertainFinder(
-      memoryDb: memoryDb,
-      vectorTable: vectorTable,
-      centroidStore: _centroidStore,
-    );
-    _stackApi = SqliteStackApi(
-      memoryDb: memoryDb,
-      now: _clock.now,
-      eventSink: _eventBus.emit,
-      budgetTracker: _budgetTracker,
-      agentRegistry: _agentRegistry,
-    );
-    _migrations = JsonFileMigrationApi(
-      directory: directory,
-      clock: _clock.now,
-      eventSink: _eventBus.emit,
-    );
-    _streamCursorStore = JsonFileStreamCursorStore(
-      directory: directory,
-      clock: _clock.now,
-    );
-    _statsCollector = MemoryStatsCollector(
-      nodeCounts: _countNodesByType,
-      edgeCounts: _countEdgesByType,
-      stackSizes: _stackSizes,
-      migrationProgress: _migrationProgress,
-      lifecycleEventCounts: _lifecycleEventCounts,
-      accessCountHistogram: _accessCountHistogram,
-    );
-
-    // 11. Profile administration (memory § 2.5). The registry operates
-    //     on the `<root>/profiles/` sibling tier, so it takes the
-    //     profile-*unbound* base config; child handles it spawns share
-    //     this store's injected `sqlite` + `clock`. Profile lifecycle
-    //     events ride this store's bus via `_eventBus.emit`.
-    _profiles = SqliteMemoryProfileRegistry(
-      baseConfig: config.withProfile(null),
-      childStoreFactory: () => SqliteTomBrainMemory(
-        sqlite: _sqlite,
+      // 4. vectors.db: open, WAL, ensure the per-model index meta table.
+      final vectorsDb = _sqlite.open(directory.vectorsDbPath);
+      openedVectorsDb = vectorsDb;
+      _applyConnectionPragmas(vectorsDb);
+      final vectorTable = VectorTable(
+        vectorsDb: vectorsDb,
+        backend: const Vec0VirtualTableBackend(),
         clock: _clock,
+      )..ensureMetaTable();
+
+      // 5. Seed the bootstrap catalogue — the 21 spec node types and the
+      //    six reserved stacks (the 12-edge alphabet rides along in the
+      //    node types' allowed-edge sets, validated at registration).
+      //    Idempotent: re-open against a seeded DB is a no-op.
+      final registry = await _seedBootstrapCatalogue(memoryDb);
+
+      // 6. Install one vector index per distinct embedding model among the
+      //    registered types. A persist that carries an embedding writes
+      //    its vector through `VectorTable.insertVector`, which refuses
+      //    (EmbeddingModelMismatch) when no index is installed — so the
+      //    index must exist before any write or pending-write replay.
+      //    Idempotent: re-install at the same dims returns the existing
+      //    index, so a re-open is a no-op here too.
+      _installVectorIndexes(vectorTable, registry);
+
+      // 7. Build the two-DB coordinator, then recover any pending writes
+      //    left by a prior crash (empty no-op on a fresh store). Recovery
+      //    replays vector writes, so it must run *after* the indexes are
+      //    installed (step 6). The coordinator is shared with the
+      //    persister built next.
+      final coordinator = TwoDbCoordinator(
+        memoryDb: memoryDb,
+        applier: VectorTableApplier(vectorTable: vectorTable),
+        clock: _clock,
+      )..recoverPending();
+
+      // 8. Wire the data-plane owners around the shared handles. They are
+      //    held as fields for the life of the store; `close` flushes the
+      //    trail store and releases the stack API + event bus before the
+      //    database handles are disposed.
+      _memoryDb = memoryDb;
+      _vectorsDb = vectorsDb;
+      _registry = registry;
+
+      // The event bus is built first so every owner below can take
+      // `_eventBus.emit` as its sink; the budget tracker is shared by
+      // every write owner (persister, edge writer, stack API).
+      _eventBus = MemoryEventBus();
+      _budgetTracker = WriteBudgetTracker();
+      _agentRegistry = AgentRegistry();
+
+      _persister = NodePersister(
+        memoryDb: memoryDb,
+        coordinator: coordinator,
+        registry: registry,
+        now: _clock.now,
+        // Persisted nodes land their FTS5 rows through the shared catalog
+        // so BM25 recall (step below) can find them. The writer is a no-op
+        // for types without FTS fields.
+        ftsWriter: const Fts5Writer(catalog: _ftsCatalog),
+        // Node-lifecycle producer: route through the counting tap so the
+        // `node-persisted` tally is exact for `stats()` (§ 17).
+        eventSink: _emitLifecycleCounted,
+        budgetTracker: _budgetTracker,
+        agentRegistry: _agentRegistry,
+      );
+      _reader = NodeReader(memoryDb: memoryDb);
+      _trailStore = SqliteTrailStore(
+        memoryDb: memoryDb,
+        trailsRoot: directory.trailsDir,
+        clock: _clock,
+      );
+
+      // 9. Wire the four-mode retrieval pipeline. Each mode executor reads
+      //    the shared handles + registry; the BM25 executor uses the same
+      //    catalog the registry provisioned its FTS5 tables with and the
+      //    persister wrote rows against, so all three agree on the table
+      //    layout. The executor itself is stateless across calls.
+      _recallExecutor = RecallExecutor(
+        bm25: Bm25Recall(
+          memoryDb: memoryDb,
+          registry: registry,
+          catalog: _ftsCatalog,
+        ),
+        vector: VectorRecall(
+          memoryDb: memoryDb,
+          registry: registry,
+          vectorTable: vectorTable,
+        ),
+        symbolic: SymbolicRecall(memoryDb: memoryDb),
+        graphWalk: GraphWalkRecall(memoryDb: memoryDb),
+        nodeReader: _reader,
         embedder: _embedder,
-      ),
-      emit: _eventBus.emit,
-      clock: _clock,
-    );
+        clock: _clock,
+        // § 6.2.1 / § 14: the `recencyBoosted` re-score reads its weight
+        // and the per-type half-life from config. `halfLifeDaysFor` owns
+        // the `default` fallback (§ 6.6), so a type without an override
+        // gets the configured default rather than the executor's built-in.
+        recencyWeight: config.retrieval.ranking.recencyWeight,
+        halfLifeForType: (typeName) =>
+            Duration(days: config.decay.halfLifeDaysFor(typeName)),
+      );
 
-    // H.28 — capture the profile binding for `currentProfile`
-    // introspection (memory § 3.1). `null` is the unbound layout.
-    _currentProfile = config.profile;
+      // 10. Wire the remaining data-plane owners — edges, classification,
+      //     lifecycle, stacks, migrations, the stream-cursor store, and
+      //     the stats collector. Each takes the shared handles and (where
+      //     it writes) the event bus + budget tracker built in step 8.
+      _edgeWriter = EdgeWriter(
+        memoryDb: memoryDb,
+        registry: registry,
+        now: _clock.now,
+        eventSink: _eventBus.emit,
+        budgetTracker: _budgetTracker,
+        agentRegistry: _agentRegistry,
+      );
+      _edgeReader = EdgeReader(memoryDb: memoryDb);
+      _lifecycle = NodeLifecycleManager(
+        memoryDb: memoryDb,
+        now: _clock.now,
+        // Node-lifecycle producer: promote / demote / forget transitions
+        // are counted through the tap so `stats()` is exact (§ 17).
+        eventSink: _emitLifecycleCounted,
+      );
+      _accessRecorder = NodeAccessRecorder(memoryDb: memoryDb, now: _clock.now);
+      _procedureMetrics = ProcedureMetricsWriter(
+        memoryDb: memoryDb,
+        now: _clock.now,
+      );
+      _centroidStore = CentroidStore(
+        memoryDb: memoryDb,
+        clock: _clock,
+        eventSink: _eventBus.emit,
+      );
+      _classifier = Classifier(
+        store: _centroidStore,
+        eventSink: _eventBus.emit,
+        clock: _clock,
+      );
+      _uncertainFinder = UncertainFinder(
+        memoryDb: memoryDb,
+        vectorTable: vectorTable,
+        centroidStore: _centroidStore,
+      );
+      _stackApi = SqliteStackApi(
+        memoryDb: memoryDb,
+        now: _clock.now,
+        eventSink: _eventBus.emit,
+        budgetTracker: _budgetTracker,
+        agentRegistry: _agentRegistry,
+      );
+      _migrations = JsonFileMigrationApi(
+        directory: directory,
+        clock: _clock.now,
+        eventSink: _eventBus.emit,
+      );
+      _streamCursorStore = JsonFileStreamCursorStore(
+        directory: directory,
+        clock: _clock.now,
+      );
+      _statsCollector = MemoryStatsCollector(
+        nodeCounts: _countNodesByType,
+        edgeCounts: _countEdgesByType,
+        stackSizes: _stackSizes,
+        migrationProgress: _migrationProgress,
+        lifecycleEventCounts: _lifecycleEventCounts,
+        accessCountHistogram: _accessCountHistogram,
+      );
 
-    // memory § 2.6 — capture the global-aggregation config so an
-    // in-isolate store can drive a pass from the config it was opened
-    // with (the config crosses the isolate boundary via `open`).
-    _aggregationConfig = config.aggregation;
+      // 11. Profile administration (memory § 2.5). The registry operates
+      //     on the `<root>/profiles/` sibling tier, so it takes the
+      //     profile-*unbound* base config; child handles it spawns share
+      //     this store's injected `sqlite` + `clock`. Profile lifecycle
+      //     events ride this store's bus via `_eventBus.emit`.
+      _profiles = SqliteMemoryProfileRegistry(
+        baseConfig: config.withProfile(null),
+        childStoreFactory: () => SqliteTomBrainMemory(
+          sqlite: _sqlite,
+          clock: _clock,
+          embedder: _embedder,
+        ),
+        emit: _eventBus.emit,
+        clock: _clock,
+      );
 
-    _isOpen = true;
+      // H.28 — capture the profile binding for `currentProfile`
+      // introspection (memory § 3.1). `null` is the unbound layout.
+      _currentProfile = config.profile;
+
+      // memory § 2.6 — capture the global-aggregation config so an
+      // in-isolate store can drive a pass from the config it was opened
+      // with (the config crosses the isolate boundary via `open`).
+      _aggregationConfig = config.aggregation;
+
+      _isOpen = true;
+    } catch (_) {
+      openedVectorsDb?.dispose();
+      openedMemoryDb?.dispose();
+      rethrow;
+    }
   }
 
   /// The profile-administration surface over the

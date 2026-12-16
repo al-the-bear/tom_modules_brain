@@ -161,6 +161,55 @@ void main() {
       },
       skip: skipNoBinary,
     );
+
+    test(
+      'a failure after memory.db is opened releases the handle, so its files '
+      'are not left open (Windows refuses to delete an open file)',
+      () async {
+        final root = Directory.systemTemp.createTempSync('tbm_failopen_');
+        addTearDown(() {
+          if (root.existsSync()) root.deleteSync(recursive: true);
+        });
+        final config = MemoryConfig.forTesting(
+          root: root.path,
+          binariesRoot: vecRoot!,
+        );
+
+        // memory.db as a newer binary left it: the integrity check, which
+        // runs on the opened handle, refuses it.
+        final directory = MemoryDirectory.openOrCreate(config);
+        // Through the store's own Sqlite3: reaching the bare `sqlite3` getter
+        // first would keep vec0 from loading in this isolate.
+        final planted = extensionCapableSqlite3.open(directory.memoryDbPath);
+        SchemaMigrator().migrate(planted);
+        final now = DateTime.now().toUtc();
+        planted.execute(
+          'INSERT OR IGNORE INTO migrations '
+          '(version, applied_at_ms, applied_at_iso, summary) '
+          'VALUES (?, ?, ?, ?)',
+          <Object?>[
+            99,
+            now.millisecondsSinceEpoch,
+            now.toIso8601String(),
+            'planted v99 row from a future binary',
+          ],
+        );
+        planted.dispose();
+
+        final store = SqliteTomBrainMemory();
+        await expectLater(
+          store.open(config),
+          throwsA(isA<SchemaVersionAhead>()),
+        );
+
+        // open() put memory.db in WAL mode before the check failed. SQLite
+        // removes the -wal and -shm files when the last handle on the
+        // database closes, so they are gone only if open() released it.
+        expect(File('${directory.memoryDbPath}-wal').existsSync(), isFalse);
+        expect(File('${directory.memoryDbPath}-shm').existsSync(), isFalse);
+      },
+      skip: skipNoBinary,
+    );
   });
 
   group('SqliteTomBrainMemory.open — refuse-to-boot (runs everywhere)', () {
