@@ -153,6 +153,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.0.8"
+  cryptography:
+    dependency: transitive
+    description:
+      name: cryptography
+      sha256: "3eda3029d34ec9095a27a198ac9785630fe525c0eb6a49f3d575272f8e792ef0"
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.9.0"
   dart_jsonwebtoken:
     dependency: transitive
     description:
@@ -653,14 +661,14 @@ packages:
       path: "../../core/tom_core_cloud_credentials"
       relative: true
     source: path
-    version: "1.2.0"
+    version: "1.4.0"
   tom_core_kernel:
     dependency: "direct main"
     description:
       path: "../../core/tom_core_kernel"
       relative: true
     source: path
-    version: "1.19.0"
+    version: "1.20.0"
   tom_core_kernel_base:
     dependency: transitive
     description:
@@ -681,22 +689,22 @@ packages:
       path: "../../core/tom_core_secrets"
       relative: true
     source: path
-    version: "1.0.0"
+    version: "1.1.0"
   tom_core_server:
     dependency: "direct main"
     description:
       path: "../../core/tom_core_server"
       relative: true
     source: path
-    version: "1.22.0"
+    version: "1.30.0"
   tom_crypto:
     dependency: transitive
     description:
       name: tom_crypto
-      sha256: ad1fcab2b24fc70d66ee0353a2ed598ff17efc15b01f11bebc645db8c5404905
+      sha256: e19995a2877a6134bd1dd8d298359c9f6d1fbf8fe25eb06820f411d18f805cda
       url: "https://pub.dev"
     source: hosted
-    version: "1.10.0"
+    version: "1.13.0"
   tom_file_system:
     dependency: transitive
     description:
