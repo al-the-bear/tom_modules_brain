@@ -44,11 +44,11 @@ The substrate is a **client of memory**, not a writer to it. It produces embeddi
 
 | Document | Purpose |
 |----------|---------|
-| [Coding Guidelines](../../../_agent_guidelines/dart/coding_guidelines.md) | Naming, error handling, structure |
-| [Clean Code Principles](../../../_agent_guidelines/dart/clean_code_principles.md) | DRY, abstraction, code smells |
-| [Unit Tests](../../../_agent_guidelines/dart/unit_tests.md) | Test layout, matchers, mocking |
-| [Test-Driven Development](../../../../../../../_agent_guidelines/test_driven_development.md) | Red → green → refactor |
-| [Issue Implementation](../../../../../../../_agent_guidelines/issue_implementation.md) | Investigate → test → implement → verify |
+| [Coding Guidelines](../../../../_agent_guidelines/dart/coding_guidelines.md) | Naming, error handling, structure |
+| [Clean Code Principles](../../../../_agent_guidelines/dart/clean_code_principles.md) | DRY, abstraction, code smells |
+| [Unit Tests](../../../../_agent_guidelines/dart/unit_tests.md) | Test layout, matchers, mocking |
+| [Test-Driven Development](../../../../../../../../_agent_guidelines/test_driven_development.md) | Red → green → refactor |
+| [Issue Implementation](../../../../../../../../_agent_guidelines/issue_implementation.md) | Investigate → test → implement → verify |
 
 ## Driving documents
 

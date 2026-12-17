@@ -76,7 +76,7 @@ dependencies:
   tom_brain_shared:
     path: ../tom_brain_shared
   tom_core_agentic:
-    path: ../../tom_ai/core_extension/tom_core_agentic
+    path: ../../core_extension/tom_core_agentic
   # tom_basics is published to pub.dev; mixing a path dep on tom_basics
   # with a path dep on tom_core_kernel (which itself declares
   # `tom_basics: any` → hosted) is rejected by the pub solver. The
@@ -87,9 +87,9 @@ dependencies:
   # workspace's Phase A timeline.
   tom_basics: ">=1.0.0"
   tom_core_kernel:
-    path: ../../tom_ai/core/tom_core_kernel
+    path: ../../core/tom_core_kernel
   tom_core_server:
-    path: ../../tom_ai/core/tom_core_server
+    path: ../../core/tom_core_server
   sqlite3: ^2.4.0
   dart_mcp: ^0.5.0
   yaml: ^3.1.2

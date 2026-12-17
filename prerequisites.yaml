@@ -1,0 +1,29 @@
+# What the brain modules need beyond Dart: an SQLite that can load extensions for the vector
+# memory, and an Ollama for the live provider tests. No secrets.
+# Format: _agent_guidelines/prerequisites_yaml.md (root guidelines); schema: the Tom AI extension's
+# prerequisites.schema.json.
+formatVersion: 1
+sections:
+  - id: repository
+    title: The brain modules
+    description: >-
+      tom_brain_memory stores vectors through the sqlite-vec extension, which needs a libsqlite3
+      that loads extensions; tom_brain_substrate's live provider tests talk to a local Ollama and
+      are skipped without one.
+    secrets: []
+    tools:
+      - id: sqlite
+        title: SQLite with extension loading
+        command: sqlite3
+        description: >-
+          The vector memory's store; on macOS the system library cannot load extensions, so the
+          tests use Homebrew's (TOM_SQLITE names another library). Without one the vector tests
+          are skipped.
+        obtain: On macOS `brew install sqlite`; on Linux the distribution's libsqlite3.
+      - id: ollama
+        title: Ollama
+        command: ollama
+        description: >-
+          The live provider tests of tom_brain_substrate (TOM_BRAIN_OLLAMA_BASE_URI,
+          TOM_BRAIN_OLLAMA_MODEL); skipped without it.
+        obtain: Install Ollama (https://ollama.com/download) and pull the models the tests name.
