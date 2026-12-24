@@ -405,10 +405,10 @@ packages:
     dependency: transitive
     description:
       name: petitparser
-      sha256: "2f1564aadb14215e478563b5406cb80729d022158c01dc50c96013c2f7eb4790"
+      sha256: e26319313eacfffd9bd6050936e8f737348774320a1413df686c5568abfa14f8
       url: "https://pub.dev"
     source: hosted
-    version: "7.1.0"
+    version: "7.3.0"
   pointycastle:
     dependency: transitive
     description:
@@ -652,10 +652,10 @@ packages:
     dependency: "direct main"
     description:
       name: tom_core_agentic
-      sha256: "4edfdfa7490d3eeba855fb5dd9c5c4b2efef92f8942f460f20cfd38fe42b2be6"
+      sha256: "2c869391dd202ad6311abbb0636819a56469d96c570b631974af58003740d8a1"
       url: "https://pub.dev"
     source: hosted
-    version: "5.0.0"
+    version: "5.0.1"
   tom_core_cloud_credentials:
     dependency: transitive
     description:
@@ -724,10 +724,10 @@ packages:
     dependency: transitive
     description:
       name: tom_llm
-      sha256: ee27425dd5b27a21afa0709c3438dffd40f17e46ed37bbecd8365b718d2e936c
+      sha256: "748197605b06400b1d71d9f98b23dab8b4a5c3310b1eaca2fcccdfe6678a7bb8"
       url: "https://pub.dev"
     source: hosted
-    version: "0.2.0"
+    version: "0.2.1"
   tom_query:
     dependency: transitive
     description:
@@ -756,10 +756,10 @@ packages:
     dependency: transitive
     description:
       name: tom_tool_installer
-      sha256: "591b28f7d82c6b9274adb943ca5c119bce095d0535c0e2eff919707e11e2cc36"
+      sha256: "44e6492da4e9c60920f59eaa1b948bf28b0c5e49db219393479f5c3cc3ddfa22"
       url: "https://pub.dev"
     source: hosted
-    version: "0.4.0"
+    version: "0.4.1"
   tom_vscode_scripting_api:
     dependency: transitive
     description:
@@ -860,10 +860,10 @@ packages:
     dependency: transitive
     description:
       name: xml
-      sha256: "0fe8cc98946def31cbcbc8734aa4067031e6f65ea3a78a508060bfed2200bfeb"
+      sha256: e50aca797a31e0cc84de6fad87088c28adc6ea9f0cc41528c4218024e2253f59
       url: "https://pub.dev"
     source: hosted
-    version: "7.1.0"
+    version: "7.2.0"
   yaml:
     dependency: "direct main"
     description:
@@ -881,4 +881,4 @@ packages:
     source: hosted
     version: "2.2.4"
 sdks:
-  dart: ">=3.13.0 <4.0.0"
+  dart: ">=3.14.0 <4.0.0"
