@@ -654,14 +654,14 @@ packages:
       path: "../../core_extension/tom_core_agentic"
       relative: true
     source: path
-    version: "3.0.5"
+    version: "4.0.0"
   tom_core_cloud_credentials:
     dependency: transitive
     description:
       path: "../../core/tom_core_cloud_credentials"
       relative: true
     source: path
-    version: "1.5.0"
+    version: "1.6.0"
   tom_core_kernel:
     dependency: "direct main"
     description:
