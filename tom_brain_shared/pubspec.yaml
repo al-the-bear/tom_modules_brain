@@ -22,8 +22,7 @@ environment:
 # updating that test will fail CI.
 dependencies:
   tom_basics: ">=1.0.0"
-  tom_core_agentic:
-    path: ../../core_extension/tom_core_agentic
+  tom_core_agentic: ^5.0.0
 
 dev_dependencies:
   lints: ^6.0.0
