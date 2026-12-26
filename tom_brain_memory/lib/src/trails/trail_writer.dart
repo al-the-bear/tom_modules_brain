@@ -100,8 +100,8 @@ final class TrailWriter with CloseGuard {
   TrailWriter._({
     required this.path,
     required this.runRef,
-    required RandomAccessFile raf,
-  }) : _raf = raf;
+    required this._raf,
+  });
 
   /// Opens (or re-opens) the trail file for [runRef] under
   /// [trailsRoot], creating any missing date-shard directories along

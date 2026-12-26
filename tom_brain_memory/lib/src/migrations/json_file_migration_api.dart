@@ -187,24 +187,22 @@ final class JsonFileMigrationApi implements MigrationApi {
   final void Function(MemoryEvent)? _eventSink;
   int _tempCounter = 0;
 
-  /// Constructs an api over [directory] using [clock] for
+  /// Constructs an api over [_directory] using [clock] for
   /// `startedAt` / `lastCycleAt` stamps.
   ///
   /// Production passes the default ([DateTime.now]); tests inject
   /// a deterministic stand-in.
   ///
-  /// [eventSink] is optional — when non-null, every successful
+  /// [_eventSink] is optional — when non-null, every successful
   /// [saveCursor] emits a [MigrationProgressed] onto it (spec § 16).
   /// The concrete `SqliteTomBrainMemory` wires this to the same
   /// `StreamController` that backs `TomBrainMemory.events()`; tests
   /// pass a list-backed sink to inspect emissions.
   JsonFileMigrationApi({
-    required MemoryDirectory directory,
+    required this._directory,
     DateTime Function()? clock,
-    void Function(MemoryEvent)? eventSink,
-  })  : _directory = directory,
-        _now = clock ?? _defaultNow,
-        _eventSink = eventSink;
+    this._eventSink,
+  })  : _now = clock ?? _defaultNow;
 
   static DateTime _defaultNow() => DateTime.now().toUtc();
 

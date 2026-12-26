@@ -153,12 +153,10 @@ final class VectorRecall {
 
   /// Constructs the executor.
   VectorRecall({
-    required Database memoryDb,
-    required NodeTypeRegistry registry,
-    required VectorTable vectorTable,
-  })  : _memoryDb = memoryDb,
-        _registry = registry,
-        _vectorTable = vectorTable;
+    required this._memoryDb,
+    required this._registry,
+    required this._vectorTable,
+  });
 
   // ─── Public surface ────────────────────────────────────────────
 

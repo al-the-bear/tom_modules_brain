@@ -225,7 +225,7 @@ final class MigrationsInProgressView {
   final Duration _staleAfter;
   final DateTime Function() _now;
 
-  /// Constructs the view over [api].
+  /// Constructs the view over [_api].
   ///
   /// [staleAfter] sets the [MigrationHealth.active] /
   /// [MigrationHealth.stalled] boundary; defaults to
@@ -234,11 +234,10 @@ final class MigrationsInProgressView {
   /// [clock] is injected for deterministic tests; defaults to
   /// `DateTime.now().toUtc()`.
   MigrationsInProgressView({
-    required MigrationApi api,
+    required this._api,
     Duration staleAfter = defaultStaleAfter,
     DateTime Function()? clock,
-  })  : _api = api,
-        _staleAfter = staleAfter,
+  })  : _staleAfter = staleAfter,
         _now = clock ?? _defaultNow {
     if (_staleAfter <= Duration.zero) {
       throw ArgumentError.value(

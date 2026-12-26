@@ -161,19 +161,15 @@ final class EdgeWriter {
   /// `idMint` and `now` are only overridden in tests.
   EdgeWriter({
     required Database memoryDb,
-    required NodeTypeRegistry registry,
+    required this._registry,
     EdgeId Function()? idMint,
     DateTime Function()? now,
-    void Function(MemoryEvent)? eventSink,
-    WriteBudgetTracker? budgetTracker,
-    AgentRegistry? agentRegistry,
+    this._eventSink,
+    this._budgetTracker,
+    this._agentRegistry,
   })  : _db = memoryDb,
-        _registry = registry,
         _idMint = idMint ?? EdgeId.generate,
-        _now = now ?? DateTime.now,
-        _eventSink = eventSink,
-        _budgetTracker = budgetTracker,
-        _agentRegistry = agentRegistry;
+        _now = now ?? DateTime.now;
 
   // ─── Public surface ──────────────────────────────────────────────
 

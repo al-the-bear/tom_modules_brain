@@ -332,29 +332,20 @@ final class RecallExecutor {
   /// having to spin up real SQLite + FTS5 + vec0 just to exercise the
   /// orchestrator's dispatch logic.
   ///
-  /// [vector] may be `null` — same semantics as the concrete-class
+  /// [_vector] may be `null` — same semantics as the concrete-class
   /// constructor (vector mode degrades when requested).
   RecallExecutor.fromCallables({
-    required Bm25ModeFn bm25,
-    required VectorModeFn? vector,
-    required SymbolicModeFn symbolic,
-    required GraphWalkModeFn graphWalk,
-    required NodeBulkReader nodeReader,
-    RecallEmbedder? embedder,
-    Clock clock = const SystemClock(),
-    void Function(MemoryEvent)? eventSink,
-    double recencyWeight = 1.0,
-    HalfLifeForType halfLifeForType = _defaultHalfLifeForType,
-  })  : _bm25 = bm25,
-        _vector = vector,
-        _symbolic = symbolic,
-        _graphWalk = graphWalk,
-        _nodeReader = nodeReader,
-        _embedder = embedder,
-        _clock = clock,
-        _eventSink = eventSink,
-        _recencyWeight = recencyWeight,
-        _halfLifeForType = halfLifeForType;
+    required this._bm25,
+    required this._vector,
+    required this._symbolic,
+    required this._graphWalk,
+    required this._nodeReader,
+    this._embedder,
+    this._clock = const SystemClock(),
+    this._eventSink,
+    this._recencyWeight = 1.0,
+    this._halfLifeForType = _defaultHalfLifeForType,
+  });
 
   // ─── Public surface ──────────────────────────────────────────────
 

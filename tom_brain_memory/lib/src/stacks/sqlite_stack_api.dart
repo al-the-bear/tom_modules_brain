@@ -150,16 +150,13 @@ final class SqliteStackApi with CloseGuard implements StackApi {
     StackEntryId Function()? entryIdMint,
     NodeId Function()? stackNodeIdMint,
     DateTime Function()? now,
-    void Function(MemoryEvent)? eventSink,
-    WriteBudgetTracker? budgetTracker,
-    AgentRegistry? agentRegistry,
+    this._eventSink,
+    this._budgetTracker,
+    this._agentRegistry,
   })  : _db = memoryDb,
         _entryIdMint = entryIdMint ?? StackEntryId.generate,
         _stackNodeIdMint = stackNodeIdMint ?? NodeId.generate,
-        _now = now ?? DateTime.now,
-        _eventSink = eventSink,
-        _budgetTracker = budgetTracker,
-        _agentRegistry = agentRegistry;
+        _now = now ?? DateTime.now;
 
   /// Releases stream controllers. Called by the higher-level store
   /// during `close`. Does NOT close the underlying database handle.

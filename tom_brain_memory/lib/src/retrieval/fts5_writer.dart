@@ -46,12 +46,11 @@ final class Fts5Writer {
   /// constructor-level change rather than a writer-internal one.
   final Fts5Catalog _catalog;
 
-  /// Constructs a writer over [catalog]. Defaults to the system
+  /// Constructs a writer over [_catalog]. Defaults to the system
   /// catalog so the production wiring is a single zero-argument
   /// `Fts5Writer()` in most cases; tests can inject a catalog whose
   /// names are stubbed for inspection.
-  const Fts5Writer({Fts5Catalog catalog = const Fts5Catalog()})
-      : _catalog = catalog;
+  const Fts5Writer({this._catalog = const Fts5Catalog()});
 
   /// Inserts (or replaces) the FTS5 row for [nodeId] of type [decl]
   /// on [db], using the field values in [values].

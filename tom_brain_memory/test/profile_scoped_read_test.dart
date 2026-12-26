@@ -210,9 +210,9 @@ RecallResult _recallResultLabelled(String label) => RecallResult(
 class _ProfileFakeMemory implements TomBrainMemory {
   _ProfileFakeMemory({
     required this.label,
-    String? boundProfile,
+    this._boundProfile,
     TomBrainMemory? profiledView,
-  }) : _boundProfile = boundProfile {
+  }) {
     registry = _RecordingProfileRegistry(profiledView ?? this);
   }
 

@@ -160,14 +160,13 @@ final class VectorTableApplier implements VectorApplier {
   /// The per-model vector table that owns `vectors.db`.
   final VectorTable _vectorTable;
 
-  /// Constructs an applier over [vectorTable].
+  /// Constructs an applier over [_vectorTable].
   ///
-  /// The adapter does not take ownership of [vectorTable] — closing
+  /// The adapter does not take ownership of [_vectorTable] — closing
   /// the underlying database is the caller's responsibility (and per
   /// `VectorTable`'s own header comment, `vectors.db` is owned by the
   /// store opener).
-  VectorTableApplier({required VectorTable vectorTable})
-      : _vectorTable = vectorTable;
+  VectorTableApplier({required this._vectorTable});
 
   /// Applies one pending vector write to the per-model index.
   ///

@@ -288,19 +288,17 @@ final class SqliteTomBrainMemory extends TomBrainMemory
   /// extensions (Linux, or a Flutter host bundling its own SQLite) it is
   /// a no-op — see [SqliteHostLibrary].
   ///
-  /// [clock] defaults to `const SystemClock()`.
+  /// [_clock] defaults to `const SystemClock()`.
   ///
-  /// [embedder] is the optional storage-stack embedding model (Q-H.1,
+  /// [_embedder] is the optional storage-stack embedding model (Q-H.1,
   /// non-generative). When supplied it lets `recall` / `recallMulti`
   /// embed a vector seed that carries only `text` (no precomputed
   /// `embedding`); when `null`, such seeds degrade — vector mode skipped.
   SqliteTomBrainMemory({
     Sqlite3? sqlite,
-    Clock clock = const SystemClock(),
-    RecallEmbedder? embedder,
-  })  : _sqlite = sqlite ?? extensionCapableSqlite3,
-        _clock = clock,
-        _embedder = embedder;
+    this._clock = const SystemClock(),
+    this._embedder,
+  })  : _sqlite = sqlite ?? extensionCapableSqlite3;
 
   /// The opened `memory.db` handle. **Test-only** introspection seam;
   /// production consumers go through the [TomBrainMemoryClient] surface.

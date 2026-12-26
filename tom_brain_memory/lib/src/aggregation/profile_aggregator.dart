@@ -102,12 +102,10 @@ final class ProfileAggregator {
   final Clock _clock;
 
   ProfileAggregator({
-    required MemoryProfileRegistry registry,
-    required Clock clock,
-    AggregationConfig config = const AggregationConfig(),
-  })  : _registry = registry,
-        _clock = clock,
-        _config = config;
+    required this._registry,
+    required this._clock,
+    this._config = const AggregationConfig(),
+  });
 
   /// Runs one aggregation pass. Returns a summary of what was scanned and
   /// derived; a no-op [AggregationPassResult.disabled] when the tier is

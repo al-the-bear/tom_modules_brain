@@ -70,9 +70,9 @@ final class ShakingEventEmitter {
   /// `RecallExecutor`. A null sink is a silent no-op.
   final void Function(MemoryEvent)? _sink;
 
-  /// Constructs an emitter over [sink]. Pass `null` (or omit) when
+  /// Constructs an emitter over [_sink]. Pass `null` (or omit) when
   /// no subscriber is wired — the [raise] method becomes a no-op.
-  const ShakingEventEmitter({void Function(MemoryEvent)? sink}) : _sink = sink;
+  const ShakingEventEmitter({this._sink});
 
   /// Pushes [event] onto the sink. Silent no-op when no sink is wired.
   ///

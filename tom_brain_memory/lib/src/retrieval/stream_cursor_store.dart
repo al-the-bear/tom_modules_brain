@@ -113,14 +113,13 @@ final class JsonFileStreamCursorStore implements StreamCursorStore {
   final DateTime Function() _now;
   int _tempCounter = 0;
 
-  /// Constructs a store over [directory] using [clock] for the
+  /// Constructs a store over [_directory] using [clock] for the
   /// `savedAt` stamp. Production passes the default ([DateTime.now]);
   /// tests inject a deterministic stand-in.
   JsonFileStreamCursorStore({
-    required MemoryDirectory directory,
+    required this._directory,
     DateTime Function()? clock,
-  })  : _directory = directory,
-        _now = clock ?? _defaultNow;
+  })  : _now = clock ?? _defaultNow;
 
   static DateTime _defaultNow() => DateTime.now().toUtc();
 

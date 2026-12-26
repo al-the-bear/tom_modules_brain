@@ -80,14 +80,11 @@ final class SqliteMemoryProfileRegistry implements MemoryProfileRegistry {
   final Clock _clock;
 
   SqliteMemoryProfileRegistry({
-    required MemoryConfig baseConfig,
-    required TomBrainMemory Function() childStoreFactory,
-    required void Function(MemoryEvent) emit,
-    required Clock clock,
-  })  : _baseConfig = baseConfig,
-        _childStoreFactory = childStoreFactory,
-        _emit = emit,
-        _clock = clock;
+    required this._baseConfig,
+    required this._childStoreFactory,
+    required this._emit,
+    required this._clock,
+  });
 
   String get _profilesDir => _baseConfig.profilesDir;
 

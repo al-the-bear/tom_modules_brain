@@ -223,8 +223,8 @@ final class McpHttpServer {
     required this.path,
     required this.requestTimeout,
     required this.isSecure,
-    required BearerTokenAuthenticator? authenticator,
-  }) : _authenticator = authenticator {
+    required this._authenticator,
+  }) {
     _httpServer.listen(
       _dispatch,
       onError: (Object _) {/* per-connection errors are non-fatal */},

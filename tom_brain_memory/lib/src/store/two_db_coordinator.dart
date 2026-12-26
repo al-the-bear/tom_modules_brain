@@ -305,19 +305,17 @@ final class TwoDbCoordinator {
   final VectorApplier _applier;
   final Clock _clock;
 
-  /// Constructs a coordinator over [memoryDb] using [applier] for the
+  /// Constructs a coordinator over [_memoryDb] using [_applier] for the
   /// vectors-store side.
   ///
-  /// [clock] is the time source for `enqueuedAt` stamps and recovery
+  /// [_clock] is the time source for `enqueuedAt` stamps and recovery
   /// report timestamps. Production passes `const SystemClock()`;
   /// tests pin time via [FixedClock] or [MutableTestClock].
   TwoDbCoordinator({
-    required Database memoryDb,
-    required VectorApplier applier,
-    required Clock clock,
-  })  : _memoryDb = memoryDb,
-        _applier = applier,
-        _clock = clock;
+    required this._memoryDb,
+    required this._applier,
+    required this._clock,
+  });
 
   /// Persists a node and, when [vector] is non-null, the associated
   /// vector across both databases.

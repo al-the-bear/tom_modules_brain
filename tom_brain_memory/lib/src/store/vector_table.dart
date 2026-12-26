@@ -485,10 +485,10 @@ final class VectorTable {
   final VectorIndexBackend _backend;
   final Clock _clock;
 
-  /// Constructs a vector table over [vectorsDb] using [backend] for
+  /// Constructs a vector table over [_vectorsDb] using [_backend] for
   /// the per-model physical-table operations.
   ///
-  /// [clock] is the time source for the `installed_at` columns on
+  /// [_clock] is the time source for the `installed_at` columns on
   /// the `vector_indexes` meta row. Production passes
   /// `const SystemClock()`; tests pin time via `FixedClock` or
   /// `MutableTestClock`.
@@ -498,12 +498,10 @@ final class VectorTable {
   /// any of the install / lookup paths, which all guarantee meta-
   /// table existence before reading from it.
   VectorTable({
-    required Database vectorsDb,
-    required VectorIndexBackend backend,
-    required Clock clock,
-  })  : _vectorsDb = vectorsDb,
-        _backend = backend,
-        _clock = clock;
+    required this._vectorsDb,
+    required this._backend,
+    required this._clock,
+  });
 
   /// Creates the `vector_indexes` meta table if absent. Idempotent.
   ///

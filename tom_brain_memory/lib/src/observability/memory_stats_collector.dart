@@ -96,26 +96,17 @@ final class MemoryStatsCollector {
   /// The composition root supplies every source; tests typically
   /// supply a subset to exercise one slice at a time.
   const MemoryStatsCollector({
-    IntMapSource? nodeCounts,
-    IntMapSource? edgeCounts,
-    IntMapSource? stackSizes,
-    IntSource? trailCount,
-    IntSource? trailBytes,
-    LatencyMapSource? recallLatency,
-    IntMapSource? classificationConfidence,
-    DoubleMapSource? migrationProgress,
-    IntMapSource? lifecycleEventCounts,
-    IntMapSource? accessCountHistogram,
-  })  : _nodeCounts = nodeCounts,
-        _edgeCounts = edgeCounts,
-        _stackSizes = stackSizes,
-        _trailCount = trailCount,
-        _trailBytes = trailBytes,
-        _recallLatency = recallLatency,
-        _classificationConfidence = classificationConfidence,
-        _migrationProgress = migrationProgress,
-        _lifecycleEventCounts = lifecycleEventCounts,
-        _accessCountHistogram = accessCountHistogram;
+    this._nodeCounts,
+    this._edgeCounts,
+    this._stackSizes,
+    this._trailCount,
+    this._trailBytes,
+    this._recallLatency,
+    this._classificationConfidence,
+    this._migrationProgress,
+    this._lifecycleEventCounts,
+    this._accessCountHistogram,
+  });
 
   /// Returns a fresh `MemoryStats` snapshot.
   ///

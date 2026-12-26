@@ -162,23 +162,17 @@ final class NodePersister {
   /// `idMint` and `now` are only overridden in tests.
   NodePersister({
     required Database memoryDb,
-    required TwoDbCoordinator coordinator,
-    required NodeTypeRegistry registry,
+    required this._coordinator,
+    required this._registry,
     NodeId Function()? idMint,
     DateTime Function()? now,
-    void Function(MemoryEvent)? eventSink,
-    Fts5Writer? ftsWriter,
-    WriteBudgetTracker? budgetTracker,
-    AgentRegistry? agentRegistry,
+    this._eventSink,
+    this._ftsWriter,
+    this._budgetTracker,
+    this._agentRegistry,
   })  : _db = memoryDb,
-        _coordinator = coordinator,
-        _registry = registry,
         _idMint = idMint ?? NodeId.generate,
-        _now = now ?? DateTime.now,
-        _eventSink = eventSink,
-        _ftsWriter = ftsWriter,
-        _budgetTracker = budgetTracker,
-        _agentRegistry = agentRegistry;
+        _now = now ?? DateTime.now;
 
   // ─── Public surface ────────────────────────────────────────────
 

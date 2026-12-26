@@ -146,11 +146,10 @@ final class NodeLifecycleManager {
     required Database memoryDb,
     NodeId Function()? idMint,
     DateTime Function()? now,
-    void Function(MemoryEvent)? eventSink,
+    this._eventSink,
   })  : _db = memoryDb,
         _idMint = idMint ?? NodeId.generate,
-        _now = now ?? DateTime.now,
-        _eventSink = eventSink;
+        _now = now ?? DateTime.now;
 
   // ─── Public surface ────────────────────────────────────────────
 

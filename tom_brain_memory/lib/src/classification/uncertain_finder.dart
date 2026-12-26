@@ -174,21 +174,18 @@ final class UncertainFinder {
   final CentroidStore _centroidStore;
   final ClassificationConfig _config;
 
-  /// Constructs a finder over [memoryDb] / [vectorTable] /
-  /// [centroidStore].
+  /// Constructs a finder over [_memoryDb] / [_vectorTable] /
+  /// [_centroidStore].
   ///
   /// Production wires the workspace's [MemoryConfig.classification]
   /// for the cold-start gate (`coldStartMinExamples`); tests construct
   /// a custom [ClassificationConfig] to exercise the boundary.
   UncertainFinder({
-    required Database memoryDb,
-    required VectorTable vectorTable,
-    required CentroidStore centroidStore,
-    ClassificationConfig config = const ClassificationConfig(),
-  })  : _memoryDb = memoryDb,
-        _vectorTable = vectorTable,
-        _centroidStore = centroidStore,
-        _config = config;
+    required this._memoryDb,
+    required this._vectorTable,
+    required this._centroidStore,
+    this._config = const ClassificationConfig(),
+  });
 
   /// The configuration this finder was built with. Exposed so the
   /// concrete `SqliteTomBrainMemory.findUncertain` and the Forge

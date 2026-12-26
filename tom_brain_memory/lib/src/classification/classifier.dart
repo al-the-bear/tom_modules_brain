@@ -105,28 +105,25 @@ final class Classifier {
   /// tests inject a fixed clock to assert the timestamp exactly.
   final Clock _clock;
 
-  /// Constructs a classifier over [store], reading tunables from
-  /// [config].
+  /// Constructs a classifier over [_store], reading tunables from
+  /// [_config].
   ///
   /// Production wires the workspace's [MemoryConfig.classification];
   /// tests construct their own [ClassificationConfig] to exercise
   /// borderline thresholds.
   ///
-  /// [eventSink] is optional — when non-null, every [classify] call
+  /// [_eventSink] is optional — when non-null, every [classify] call
   /// emits a [ClassificationComputed] onto it. The concrete
   /// `SqliteTomBrainMemory` wires this to the same `StreamController`
   /// that backs `TomBrainMemory.events()`; tests pass a list-backed
-  /// sink to inspect emissions. [clock] stamps the event's
-  /// `occurredAt` and is only consulted when [eventSink] is wired.
+  /// sink to inspect emissions. [_clock] stamps the event's
+  /// `occurredAt` and is only consulted when [_eventSink] is wired.
   Classifier({
-    required CentroidStore store,
-    ClassificationConfig config = const ClassificationConfig(),
-    void Function(MemoryEvent)? eventSink,
-    Clock clock = const SystemClock(),
-  })  : _store = store,
-        _config = config,
-        _eventSink = eventSink,
-        _clock = clock;
+    required this._store,
+    this._config = const ClassificationConfig(),
+    this._eventSink,
+    this._clock = const SystemClock(),
+  });
 
   /// The configuration this classifier was built with. Exposed so the
   /// concrete `SqliteTomBrainMemory.classify` (later A-step) and the

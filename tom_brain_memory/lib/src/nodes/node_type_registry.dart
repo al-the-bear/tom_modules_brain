@@ -127,17 +127,14 @@ final class NodeTypeRegistry {
   /// and `now` are only overridden in tests.
   NodeTypeRegistry({
     required Database memoryDb,
-    required CritiqueHook critiqueHook,
+    required this._critiqueHook,
     NodeId Function()? idMint,
     DateTime Function()? now,
-    void Function(MemoryEvent)? eventSink,
-    Fts5Catalog? ftsCatalog,
+    this._eventSink,
+    this._ftsCatalog,
   })  : _db = memoryDb,
-        _critiqueHook = critiqueHook,
         _idMint = idMint ?? NodeId.generate,
-        _now = now ?? DateTime.now,
-        _eventSink = eventSink,
-        _ftsCatalog = ftsCatalog;
+        _now = now ?? DateTime.now;
 
   // ─── Public surface ────────────────────────────────────────────
 

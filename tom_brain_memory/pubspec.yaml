@@ -4,7 +4,7 @@ publish_to: none
 version: 0.0.1
 
 environment:
-  sdk: ^3.10.8
+  sdk: ^3.14.0
 
 # Dependency discipline (Plan step A.22, extended at A.32):
 #

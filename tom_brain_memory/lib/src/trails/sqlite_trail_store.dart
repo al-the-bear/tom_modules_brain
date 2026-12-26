@@ -117,15 +117,12 @@ final class SqliteTrailStore with CloseGuard {
 
   SqliteTrailStore({
     required Database memoryDb,
-    required String trailsRoot,
-    Clock clock = const SystemClock(),
+    required this._trailsRoot,
+    this._clock = const SystemClock(),
     TrailId Function()? idMint,
-    void Function(MemoryEvent)? eventSink,
+    this._eventSink,
   })  : _db = memoryDb,
-        _trailsRoot = trailsRoot,
-        _clock = clock,
-        _idMint = idMint ?? TrailId.generate,
-        _eventSink = eventSink;
+        _idMint = idMint ?? TrailId.generate;
 
   /// Closes any still-open trail writers. Does NOT close the
   /// database handle. Idempotent.

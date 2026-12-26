@@ -88,16 +88,14 @@ final class Bm25Recall {
 
   /// Constructs the executor.
   ///
-  /// [catalog] defaults to `const Fts5Catalog()` — the same default the
+  /// [_catalog] defaults to `const Fts5Catalog()` — the same default the
   /// writer uses. Pass a non-default only when the catalog's naming
   /// has been overridden for a test.
   Bm25Recall({
     required Database memoryDb,
-    required NodeTypeRegistry registry,
-    Fts5Catalog catalog = const Fts5Catalog(),
-  })  : _db = memoryDb,
-        _registry = registry,
-        _catalog = catalog;
+    required this._registry,
+    this._catalog = const Fts5Catalog(),
+  })  : _db = memoryDb;
 
   // ─── Public surface ────────────────────────────────────────────
 

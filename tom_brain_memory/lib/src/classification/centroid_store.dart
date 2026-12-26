@@ -267,7 +267,7 @@ final class CentroidStore {
   final double _driftCosineThreshold;
   final int _driftMinPreviousExamples;
 
-  /// Constructs a store over [memoryDb] using [clock] for
+  /// Constructs a store over [memoryDb] using [_clock] for
   /// `updated_at` stamps.
   ///
   /// Production passes `const SystemClock()`; tests inject
@@ -288,13 +288,11 @@ final class CentroidStore {
   /// correlate threshold tuning with shaking-event volume.
   CentroidStore({
     required Database memoryDb,
-    required Clock clock,
-    void Function(MemoryEvent)? eventSink,
+    required this._clock,
+    this._eventSink,
     double driftCosineThreshold = defaultDriftCosineThreshold,
     int driftMinPreviousExamples = defaultDriftMinPreviousExamples,
   })  : _db = memoryDb,
-        _clock = clock,
-        _eventSink = eventSink,
         _driftCosineThreshold = driftCosineThreshold,
         _driftMinPreviousExamples = driftMinPreviousExamples {
     if (driftCosineThreshold < -1.0 || driftCosineThreshold > 1.0) {
