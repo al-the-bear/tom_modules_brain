@@ -231,7 +231,8 @@ void main() {
 }
 
 /// A minimal in-isolate test environment mirroring `dart_mcp`'s own
-/// `TestEnvironment` helper (`package:dart_mcp/test/test_utils.dart`).
+/// `TestEnvironment` helper (`test/test_utils.dart` in the dart_mcp
+/// repository; not part of the published package).
 ///
 /// The two `StreamController<String>` instances form a single in-memory
 /// duplex channel: writes to the client side appear on the server side
